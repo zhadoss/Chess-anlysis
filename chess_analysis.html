@@ -98,8 +98,8 @@ function ab(S,d,al,be,pl){if(d<=0)return qs(S,al,be,0);let best=-99999,any=0;
  return any?best:(inChk(S)?-30000+pl:0)}
 function bi(S,dp){const sc=legal(S).map(m=>[m,-ab(make(S,m),dp-1,-99999,99999,1)]).sort((x,y)=>y[1]-x[1]);
  return sc.length?{cp:sc[0][1],best:uci(sc[0][0]),cp2:sc[1]?sc[1][1]:null}:{cp:inChk(S)?-30000:0,best:null,cp2:null}}
-function trySF(){return new Promise(res=>{try{const u='https://cdnjs.cloudflare.com/ajax/libs/stockfish.js/10.0.2/stockfish.js';
- const w=new Worker(URL.createObjectURL(new Blob(["importScripts('"+u+"')"],{type:'text/javascript'})));
+function trySF(){return new Promise(res=>{try{
+ const w=new Worker('./stockfish-18-lite-single.js');
  const t=setTimeout(()=>{w.terminate();res(null)},8000);
  w.onmessage=e=>{if(/uciok/.test(String(e.data))){clearTimeout(t);res(w)}};
  w.onerror=()=>{clearTimeout(t);res(null)};w.postMessage('uci')}catch(e){res(null)}})}
@@ -160,7 +160,7 @@ function classify(){const n=G.mvs.length,ac=[[],[]],cnt=[{},{}];let pl=0;ann=[nu
  document.querySelectorAll('.ch').forEach(e=>{e.style.borderBottomColor=LB[ann[+e.dataset.i].k][2]})}
 const tick=()=>new Promise(r=>setTimeout(r,0));
 async function analyze(){if(busy)return;busy=1;loadGame($('pgn').value);if(!G.toks.length){busy=0;return}
- $('st').textContent='Stockfish жүктелуде…';const w=await trySF(),N=G.states.length,eng=w?'Stockfish 10 (тереңдік 10)':'Ішкі engine (тереңдік 3, әлсізірек)';
+ $('st').textContent='Stockfish жүктелуде…'; const w=await trySF(),N=G.states.length,eng=w?'Stockfish 18 Lite (тереңдік 10)':'Ішкі engine (тереңдік 3, әлсізірек)';
  if(w)w.postMessage('setoption name MultiPV value 2');res=[];
  for(let i=0;i<N;i++){const S=G.states[i];let r=null;
   if(!legal(S).length)r={cp:inChk(S)?-30000:0,best:null,cp2:null};else{if(w)r=await sfA(w,fen(S),10);if(!r){r=bi(S,3);await tick()}}
